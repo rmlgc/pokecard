@@ -1,0 +1,180 @@
+/* ---- Equipo: dock inferior y sinergia ---- */
+
+.team-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--filter-nav-height, 64px);
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  background-color: rgb(24 24 28 / 94%);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgb(255 255 255 / 15%);
+  transform: translateY(calc(100% - 44px));
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  max-width: 100vw;
+}
+
+.team-dock.is-expanded {
+  transform: translateY(0);
+}
+
+.team-dock-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  background: transparent;
+  color: rgb(255 255 255);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.team-dock-caret {
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+
+.team-dock.is-expanded .team-dock-caret {
+  transform: rotate(180deg);
+}
+
+.team-dock-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 42vh;
+  overflow-y: auto;
+  padding: 4px 16px 16px;
+}
+
+.team-dock-slots {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 460px) {
+  .team-dock-slots {
+    justify-content: center;
+    overflow-x: visible;
+  }
+}
+
+.team-dock-slot {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  border: 1px dashed rgb(255 255 255 / 35%);
+  background-color: rgb(255 255 255 / 6%);
+  color: rgb(210 210 210);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.team-dock-slot.is-filled {
+  border-style: solid;
+  border-color: rgb(120 180 255 / 60%);
+  background-color: rgb(120 180 255 / 12%);
+}
+
+.team-dock-slot.is-dragging {
+  opacity: 0.4;
+}
+
+.team-dock-slot.is-drop-target {
+  border-color: rgb(120 220 150 / 90%);
+  background-color: rgb(120 220 150 / 18%);
+  transform: scale(1.06);
+}
+
+.poke-preview[draggable="true"] .poke-card {
+  cursor: grab;
+}
+
+.poke-preview.is-drag-source {
+  opacity: 0.35;
+}
+
+#table.is-dragging-to-team .poke-preview:not(.is-drag-source) {
+  opacity: 0.45;
+}
+
+.team-dock.is-drag-target {
+  transform: translateY(0);
+}
+
+.team-dock.is-drag-target .team-dock-slot:not(.is-filled) {
+  border-color: rgb(120 220 150 / 70%);
+  background-color: rgb(120 220 150 / 10%);
+}
+
+.team-dock.is-drag-target .team-dock-handle {
+  background-color: rgb(120 220 150 / 15%);
+}
+
+.team-dock-slot img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.team-dock-slot-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 0;
+  background-color: rgb(204 0 0 / 90%);
+  color: rgb(255 255 255);
+  font-size: 0.65rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.team-synergy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+}
+
+.team-synergy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.team-synergy-label {
+  opacity: 0.75;
+}
+
+.synergy-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: rgb(255 255 255);
+  background-color: var(--type-bg, rgb(104 160 144));
+  text-shadow: 0 1px 2px rgb(0 0 0 / 55%);
+}

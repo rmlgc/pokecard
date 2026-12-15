@@ -9,6 +9,7 @@ module.exports = {
   publicDir: "../public",
   build: {
     outDir: "../dist",
-    assetsDir: "./"
+    assetsDir: "./",
+    emptyOutDir: true
   }
 };

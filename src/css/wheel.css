@@ -1,0 +1,174 @@
+/* ---- Marcado de favoritos: insignias, botón-rueda y rueda radial ---- */
+
+.card-mark-badges {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.mark-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 0.9rem;
+  background-color: rgb(24 24 28 / 80%);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 45%);
+}
+
+.mark-badge-liked { color: rgb(255 92 122); }
+.mark-badge-have { color: rgb(120 220 150); }
+
+.drag-hint-badge {
+  color: rgb(210 210 210);
+  cursor: grab;
+}
+
+.mark-badge[hidden] {
+  display: none;
+}
+
+.mark-trigger-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 30%);
+  background-color: rgb(24 24 28 / 70%);
+  color: rgb(255 255 255);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease-in-out;
+}
+
+.poke-card:hover .mark-trigger-btn,
+.poke-card:focus-within .mark-trigger-btn,
+#table.show-details .poke-card .mark-trigger-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mark-wheel-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background-color: rgb(0 0 0 / 45%);
+}
+
+.mark-wheel {
+  position: fixed;
+  z-index: 41;
+  width: 200px;
+  height: 200px;
+  transform: translate(-50%, -50%);
+}
+
+.mark-wheel-close,
+.mark-wheel-segment {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 30%);
+  background-color: rgb(24 24 28 / 92%);
+  color: rgb(245 245 245);
+  cursor: pointer;
+  text-align: center;
+  font-size: 0.72rem;
+  line-height: 1.1;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 50%);
+}
+
+.mark-wheel-close {
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  font-size: 1rem;
+}
+
+.mark-wheel-segment {
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+}
+
+.mark-wheel-segment .mark-wheel-icon {
+  font-size: 1.2rem;
+}
+
+.mark-wheel-segment.is-active {
+  background-color: rgb(80 140 220 / 92%);
+  border-color: rgb(255 255 255 / 60%);
+}
+
+/* ---- Equipo: anillo exterior en la rueda ---- */
+
+.mark-wheel-segment-team {
+  border-color: rgb(250 204 60 / 60%);
+}
+
+.mark-wheel-segment-team.is-active {
+  background-color: rgb(250 204 60 / 90%);
+  color: rgb(30 30 30);
+  border-color: rgb(255 255 255 / 70%);
+}
+
+.mark-wheel-position {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
+  border-radius: 50%;
+  border: 1px dashed rgb(255 255 255 / 40%);
+  background-color: rgb(24 24 28 / 90%);
+  color: rgb(220 220 220);
+  cursor: pointer;
+  text-align: center;
+  font-size: 0.68rem;
+  line-height: 1.1;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 50%);
+}
+
+.mark-wheel-position img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.mark-wheel-position.is-filled {
+  border-style: solid;
+  border-color: rgb(120 180 255 / 70%);
+}
+
+.mark-wheel-position.is-current {
+  border-color: rgb(250 204 60 / 90%);
+  background-color: rgb(250 204 60 / 20%);
+}
+
+.mark-wheel-position[hidden] {
+  display: none;
+}

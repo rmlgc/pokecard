@@ -1,0 +1,51 @@
+@media (prefers-reduced-motion: reduce) {
+  .bg-color-layer {
+    transition: none;
+  }
+
+  .poke-card {
+    transform: none;
+  }
+
+  .poke-card-reveal,
+  .poke-loading,
+  .poke-preview.is-jump-target .poke-card {
+    animation: none;
+  }
+
+  .poke-body,
+  .poke-card h1,
+  .poke-card p,
+  .poke-card img,
+  .poke-types,
+  .type-chip,
+  .sort-btn,
+  .primary-btn,
+  .secondary-btn,
+  .filter-drawer,
+  #open-drawer-btn,
+  #show-detail-btn {
+    transition: none;
+  }
+
+  .type-chip.is-active {
+    transform: none;
+  }
+
+  .mark-trigger-btn {
+    transition: none;
+  }
+
+  .team-dock,
+  .team-dock-caret,
+  .card-holo-foil {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .poke-preview.is-drag-source,
+  #table.is-dragging-to-team .poke-preview {
+    transition: opacity 0.2s ease;
+  }
+}

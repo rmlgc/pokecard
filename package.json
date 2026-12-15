@@ -4,9 +4,11 @@
   "version": "0.0.0",
   "scripts": {
     "dev": "vite",
-    "build": "rm -rf dist && vite build",
-    "build-w": "if exist dist (rmdir /s dist) && vite build",
+    "build": "vite build",
     "preview": "vite preview",
+    "lint:js": "eslint src/index.js",
+    "lint:css": "stylelint src/index.css",
+    "lint": "npm run lint:js && npm run lint:css",
     "deploy": "gh-pages -d dist"
   },
   "devDependencies": {
