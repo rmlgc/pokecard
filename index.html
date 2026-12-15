@@ -3,36 +3,293 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
-  <script type="module" crossorigin src="/pokecard/index-B82nCdpz.js"></script>
-  <link rel="stylesheet" crossorigin href="/pokecard/index-BBnjeP7m.css">
+  <title>PokéCard - Pokédex</title>
+  <script type="module" crossorigin src="/pokecard/index-BOXFzRvW.js"></script>
+  <link rel="stylesheet" crossorigin href="/pokecard/index-DvoXdMma.css">
 </head>
 
 <body>
-  <main id="table" class="poke-table">
-  </main>
-  <nav id="filterNav">
-    <button id="showDetailBtn">
-      show details
-    </button>
-    <button onclick="window.gridMuuri.sort('order');">
-      order by Nº
-    </button>
-    <button onclick="window.gridMuuri.sort('name');">
-      order name
-    </button>
-    <button onclick="window.gridMuuri.sort('height');">
-      order height
-    </button>
-    <button onclick="window.gridMuuri.sort('weight');">
-      order weight
-    </button>
-    <button onclick="window.gridMuuri.sort('id');">
-      order id
-    </button>
+  <div id="bg-layer-a" class="bg-color-layer is-active" aria-hidden="true"></div>
+  <div id="bg-layer-b" class="bg-color-layer" aria-hidden="true"></div>
+
+  <p id="status-message" class="status-message" role="status" aria-live="polite">Cargando Pokémon...</p>
+  <main id="table" class="poke-table"></main>
+  <div id="scroll-sentinel" class="scroll-sentinel" aria-hidden="true"></div>
+
+  <nav id="filter-nav" aria-label="Barra rápida de búsqueda y controles">
+    <label for="search-input" class="sr-only">Buscar Pokémon por nombre o número. Usa # seguido del número para una búsqueda exacta.</label>
+    <input id="search-input" type="search" placeholder="Buscar por nombre o Nº (usa #25 para exacto)" autocomplete="off">
+
+    <div id="search-mode-toggle" class="search-mode-toggle" role="group" aria-label="Modo de búsqueda">
+      <button type="button" class="search-mode-btn is-active" data-mode="filter" aria-pressed="true">Filtrar</button>
+      <button type="button" class="search-mode-btn" data-mode="jump" aria-pressed="false">Saltar</button>
+    </div>
+
+    <div id="search-match-nav" class="search-match-nav" hidden>
+      <button type="button" id="search-match-prev" aria-label="Coincidencia anterior">‹</button>
+      <span id="search-match-counter" class="search-match-counter">0/0</span>
+      <button type="button" id="search-match-next" aria-label="Coincidencia siguiente">›</button>
+    </div>
+
+    <div class="nav-actions">
+      <button type="button" id="open-drawer-btn" aria-expanded="false" aria-controls="filter-drawer">
+        Filtros y orden <span id="active-filters-badge" class="filters-badge" hidden>0</span>
+      </button>
+      <button type="button" id="show-detail-btn" aria-pressed="false">Mostrar detalles</button>
+      <button type="button" id="force-tilt-btn" aria-pressed="false" hidden>Efecto 3D</button>
+      <button type="button" id="open-slots-btn" aria-expanded="false" aria-controls="slots-drawer">Partidas</button>
+    </div>
   </nav>
+
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+  <aside
+    id="filter-drawer"
+    class="filter-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-title"
+    aria-hidden="true"
+  >
+    <header class="drawer-header">
+      <h2 id="drawer-title">Filtros y ordenación</h2>
+      <button type="button" id="close-drawer-btn" class="drawer-close-btn" aria-label="Cerrar panel de filtros">
+        ✕
+      </button>
+    </header>
+
+    <div class="drawer-content">
+      <p id="drawer-summary" class="drawer-summary">Cargando catálogo...</p>
+
+      <section class="drawer-section" aria-labelledby="team-synergy-heading">
+        <h3 id="team-synergy-heading">Sinergia del equipo</h3>
+        <div id="team-synergy" class="team-synergy"></div>
+      </section>
+
+      <section class="drawer-section" aria-labelledby="sort-heading">
+        <h3 id="sort-heading">Ordenar por</h3>
+        <div class="sort-grid">
+          <button type="button" class="sort-btn is-active" data-sort="id" data-dir="asc" aria-pressed="true">
+            Nº
+          </button>
+          <button type="button" class="sort-btn" data-sort="name" aria-pressed="false">Nombre</button>
+          <button type="button" class="sort-btn" data-sort="order" aria-pressed="false">Order</button>
+          <button type="button" class="sort-btn" data-sort="base_experience" aria-pressed="false">Exp. base</button>
+          <button type="button" class="sort-btn" data-sort="height" aria-pressed="false">Altura</button>
+          <button type="button" class="sort-btn" data-sort="weight" aria-pressed="false">Peso</button>
+        </div>
+      </section>
+
+      <section class="drawer-section" aria-labelledby="types-heading">
+        <div class="section-header">
+          <h3 id="types-heading">Tipos</h3>
+          <span id="type-loading-hint" class="section-hint"></span>
+        </div>
+        <div id="type-match-toggle" class="type-match-toggle" role="group" aria-label="Modo de coincidencia de tipos">
+          <button type="button" class="type-match-btn is-active" data-mode="and" aria-pressed="true">Todos (Y)</button>
+          <button type="button" class="type-match-btn" data-mode="or" aria-pressed="false">Cualquiera (O)</button>
+        </div>
+        <div id="type-filters" class="type-filters" role="group" aria-label="Filtrar por tipo de Pokémon"></div>
+      </section>
+
+      <section class="drawer-section" aria-labelledby="details-filter-heading">
+        <h3 id="details-filter-heading">Atributos del Pokémon</h3>
+
+        <div class="filter-field">
+          <label for="default-filter">Forma (`is_default`)</label>
+          <select id="default-filter">
+            <option value="all">Todas las formas</option>
+            <option value="true">Solo forma base (true)</option>
+            <option value="false">Solo variantes (false)</option>
+          </select>
+        </div>
+
+        <div class="range-group">
+          <span class="range-label">Presets rápidos</span>
+          <div id="range-presets" class="range-presets"></div>
+        </div>
+
+        <div class="range-group">
+          <span class="range-label">Experiencia base</span>
+          <div class="range-inputs">
+            <label class="sr-only" for="exp-min">Experiencia base mínima</label>
+            <input id="exp-min" type="number" min="0" placeholder="Mín">
+            <label class="sr-only" for="exp-max">Experiencia base máxima</label>
+            <input id="exp-max" type="number" min="0" placeholder="Máx">
+          </div>
+          <p id="exp-range-warning" class="range-warning" hidden>El mínimo es mayor que el máximo.</p>
+        </div>
+
+        <div class="range-group">
+          <span class="range-label">Altura (m)</span>
+          <div class="range-inputs">
+            <label class="sr-only" for="height-min">Altura mínima en metros</label>
+            <input id="height-min" type="number" min="0" step="0.1" placeholder="Mín">
+            <label class="sr-only" for="height-max">Altura máxima en metros</label>
+            <input id="height-max" type="number" min="0" step="0.1" placeholder="Máx">
+          </div>
+          <p id="height-range-warning" class="range-warning" hidden>El mínimo es mayor que el máximo.</p>
+        </div>
+
+        <div class="range-group">
+          <span class="range-label">Peso (kg)</span>
+          <div class="range-inputs">
+            <label class="sr-only" for="weight-min">Peso mínimo en kilogramos</label>
+            <input id="weight-min" type="number" min="0" step="0.1" placeholder="Mín">
+            <label class="sr-only" for="weight-max">Peso máximo en kilogramos</label>
+            <input id="weight-max" type="number" min="0" step="0.1" placeholder="Máx">
+          </div>
+          <p id="weight-range-warning" class="range-warning" hidden>El mínimo es mayor que el máximo.</p>
+        </div>
+
+        <p id="drawer-note" class="drawer-note">
+          Cargando índice completo...
+        </p>
+      </section>
+
+      <section class="drawer-section full-index-only" aria-labelledby="rarity-heading" hidden>
+        <h3 id="rarity-heading">Rareza</h3>
+        <div class="filter-field">
+          <label for="rarity-filter" class="sr-only">Filtrar por rareza</label>
+          <select id="rarity-filter">
+            <option value="all">Todas</option>
+            <option value="normal">Normal</option>
+            <option value="legendary">Legendario</option>
+            <option value="mythical">Mítico</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="drawer-section full-index-only" aria-labelledby="generation-heading" hidden>
+        <h3 id="generation-heading">Generación / Región</h3>
+        <div id="generation-filters" class="type-filters" role="group" aria-label="Filtrar por generación"></div>
+      </section>
+
+      <section class="drawer-section full-index-only" aria-labelledby="color-heading" hidden>
+        <h3 id="color-heading">Color</h3>
+        <div id="color-filters" class="type-filters" role="group" aria-label="Filtrar por color"></div>
+      </section>
+
+      <section class="drawer-section full-index-only" aria-labelledby="stats-heading" hidden>
+        <details class="stats-details">
+          <summary id="stats-heading">Estadísticas base</summary>
+
+          <div class="range-group">
+            <span class="range-label">PS</span>
+            <div class="range-inputs">
+              <label class="sr-only" for="stat-hp-min">PS mínimo</label>
+              <input id="stat-hp-min" type="number" min="0" placeholder="Mín">
+              <label class="sr-only" for="stat-hp-max">PS máximo</label>
+              <input id="stat-hp-max" type="number" min="0" placeholder="Máx">
+            </div>
+            <p id="stat-hp-range-warning" class="range-warning" hidden>El mínimo es mayor que el máximo.</p>
+          </div>
+
+          <div class="range-group">
+            <span class="range-label">Ataque</span>
+            <div class="range-inputs">
+              <label class="sr-only" for="stat-atk-min">Ataque mínimo</label>
+              <input id="stat-atk-min" type="number" min="0" placeholder="Mín">
+              <label class="sr-only" for="stat-atk-max">Ataque máximo</label>
+              <input id="stat-atk-max" type="number" min="0" placeholder="Máx">
+            </div>
+            <p id="stat-atk-range-warning" class="range-warning" hidden>El mínimo es mayor que el máximo.</p>
+          </div>
+
+          <div class="range-group">
+            <span class="range-label">Defensa</span>
+            <div class="range-inputs">
+              <label class="sr-only" for="stat-def-min">Defensa mínima</label>
+              <input id="stat-def-min" type="number" min="0" placeholder="Mín">
+              <label class="sr-only" for="stat-def-max">Defensa máxima</label>
+              <input id="stat-def-max" type="number" min="0" placeholder="Máx">
+            </div>
+            <p id="stat-def-range-warning" class="range-warning" hidden>El mínimo es mayor que el máximo.</p>
+          </div>
+
+          <div class="range-group">
+            <span class="range-label">Ataque especial</span>
+            <div class="range-inputs">
+              <label class="sr-only" for="stat-spa-min">Ataque especial mínimo</label>
+              <input id="stat-spa-min" type="number" min="0" placeholder="Mín">
+              <label class="sr-only" for="stat-spa-max">Ataque especial máximo</label>
+              <input id="stat-spa-max" type="number" min="0" placeholder="Máx">
+            </div>
+            <p id="stat-spa-range-warning" class="range-warning" hidden>El mínimo es mayor que el máximo.</p>
+          </div>
+
+          <div class="range-group">
+            <span class="range-label">Defensa especial</span>
+            <div class="range-inputs">
+              <label class="sr-only" for="stat-spd-min">Defensa especial mínima</label>
+              <input id="stat-spd-min" type="number" min="0" placeholder="Mín">
+              <label class="sr-only" for="stat-spd-max">Defensa especial máxima</label>
+              <input id="stat-spd-max" type="number" min="0" placeholder="Máx">
+            </div>
+            <p id="stat-spd-range-warning" class="range-warning" hidden>El mínimo es mayor que el máximo.</p>
+          </div>
+
+          <div class="range-group">
+            <span class="range-label">Velocidad</span>
+            <div class="range-inputs">
+              <label class="sr-only" for="stat-spe-min">Velocidad mínima</label>
+              <input id="stat-spe-min" type="number" min="0" placeholder="Mín">
+              <label class="sr-only" for="stat-spe-max">Velocidad máxima</label>
+              <input id="stat-spe-max" type="number" min="0" placeholder="Máx">
+            </div>
+            <p id="stat-spe-range-warning" class="range-warning" hidden>El mínimo es mayor que el máximo.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <footer class="drawer-footer">
+      <button type="button" id="load-more-btn" class="secondary-btn" hidden>Cargar +40 detalles</button>
+      <button type="button" id="clear-filters-btn" class="primary-btn">Limpiar filtros</button>
+    </footer>
+  </aside>
+
+  <div id="slots-drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+  <aside
+    id="slots-drawer"
+    class="filter-drawer slots-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="slots-drawer-title"
+    aria-hidden="true"
+  >
+    <header class="drawer-header">
+      <h2 id="slots-drawer-title">Partidas guardadas</h2>
+      <button type="button" id="close-slots-btn" class="drawer-close-btn" aria-label="Cerrar panel de partidas">
+        ✕
+      </button>
+    </header>
+
+    <div class="drawer-content">
+      <p class="drawer-summary">Cada partida guarda sus propios favoritos ("Me gusta" / "Lo tengo") por separado, en este navegador.</p>
+      <div id="slots-list" class="slots-list"></div>
+    </div>
+
+    <footer class="drawer-footer">
+      <button type="button" id="create-slot-btn" class="primary-btn">+ Nueva partida</button>
+    </footer>
+  </aside>
+
+  <div id="mark-wheel-backdrop" class="mark-wheel-backdrop" hidden></div>
+  <div id="mark-wheel" class="mark-wheel" role="menu" aria-label="Marcar Pokémon" hidden>
+    <button type="button" id="mark-wheel-close" class="mark-wheel-close" aria-label="Cerrar selector">✕</button>
+  </div>
+
+  <div id="team-dock" class="team-dock">
+    <button type="button" id="team-dock-handle" class="team-dock-handle" aria-expanded="false" aria-controls="team-dock-content">
+      Equipo <span id="team-dock-count">0/6</span> <span class="team-dock-caret" aria-hidden="true">▲</span>
+    </button>
+    <div id="team-dock-content" class="team-dock-content">
+      <div id="team-dock-slots" class="team-dock-slots" role="group" aria-label="Puestos del equipo"></div>
+    </div>
+  </div>
 </body>
 
 </html>
